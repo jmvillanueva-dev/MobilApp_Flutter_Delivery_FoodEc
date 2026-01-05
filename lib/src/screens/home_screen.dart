@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/constants/app_colors.dart';
 import '../features/product/presentation/providers/product_provider.dart';
-import '../features/cart/presentation/providers/cart_provider.dart'; // <--- 1. IMPORTANTE: Agregado
+import '../features/cart/presentation/providers/cart_provider.dart';
 import 'product_detail_screen.dart';
-import 'desserts_screen.dart';
 import '../widgets/custom_drawer.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -12,14 +11,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> categories = [
-      {"icon": Icons.local_pizza, "label": "Clásicas"},
-      {"icon": Icons.workspace_premium, "label": "Gourmet"},
-      {"icon": Icons.eco, "label": "Veggie"},
-      {"icon": Icons.local_drink, "label": "Bebidas"},
-      {"icon": Icons.icecream, "label": "Postres"},
-    ];
-
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       drawer: const CustomDrawer(),
@@ -45,34 +36,23 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Entregar en:",
-                            style: TextStyle(
-                                color:
-                                    AppColors.textLight.withValues(alpha: 0.7),
-                                fontSize: 12)),
-                        Row(
-                          children: const [
-                            Icon(Icons.location_on,
-                                color: AppColors.background, size: 16),
-                            SizedBox(width: 4),
-                            Text("Casa - Calle 123",
-                                style: TextStyle(
-                                    color: AppColors.background,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold)),
-                            Icon(Icons.keyboard_arrow_down,
-                                color: AppColors.background, size: 18),
-                          ],
-                        ),
-                      ],
+                    GestureDetector(
+                      onTap: () {
+                        Scaffold.of(context).openDrawer();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                            color: AppColors.background.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)),
+                        child:
+                            const Icon(Icons.menu, color: AppColors.background),
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                          color: AppColors.background.withOpacity(0.2),
+                          color: AppColors.background.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12)),
                       child: const Icon(Icons.notifications_outlined,
                           color: AppColors.background),
@@ -87,7 +67,7 @@ class HomeScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(15)),
                   child: const TextField(
                     decoration: InputDecoration(
-                      hintText: "¿Qué pizza se te antoja?",
+                      hintText: "¿Qué deseas ordenar hoy?",
                       prefixIcon: Icon(Icons.search, color: Colors.grey),
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(vertical: 15),
@@ -116,7 +96,7 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Positioned.fill(
                               child: Image.network(
-                                "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=500&auto=format&fit=crop",
+                                "https://static.mercadonegro.pe/wp-content/uploads/2021/03/26092633/La-guerra-del-delivery-Pedidos-Ya-ingresa-agresivament.jpg",
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -151,7 +131,7 @@ class HomeScreen extends StatelessWidget {
                                             fontSize: 10)),
                                   ),
                                   const SizedBox(height: 10),
-                                  const Text("2x1 en Pizzas\nFamiliares",
+                                  const Text("Promociones\nTodas las semanas",
                                       style: TextStyle(
                                           color: AppColors.background,
                                           fontSize: 24,
@@ -165,75 +145,12 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
 
-                  // Carrusel
-                  SizedBox(
-                    height: 90,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: categories.length,
-                      itemBuilder: (context, index) {
-                        final bool isSelected = index == 0;
-                        final category = categories[index];
-                        return GestureDetector(
-                          onTap: () {
-                            if (category["label"] == "Postres") {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                          const DessertsScreen()));
-                            }
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 15),
-                            child: Column(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(15),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? AppColors.primary
-                                        : AppColors.background,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.black.withOpacity(0.05),
-                                          blurRadius: 10,
-                                          offset: const Offset(0, 5))
-                                    ],
-                                  ),
-                                  child: Icon(category["icon"],
-                                      color: isSelected
-                                          ? AppColors.background
-                                          : AppColors.primary),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(category["label"],
-                                    style: TextStyle(
-                                        fontWeight: isSelected
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: isSelected
-                                            ? AppColors.primary
-                                            : AppColors.textSecondary,
-                                        fontSize: 12)),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text("M??s Populares",
+                        const Text("Productos recomendados",
                             style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -299,9 +216,9 @@ class HomeScreen extends StatelessWidget {
                                     .addToCart(pizza);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text("¡\${pizza.name} agregada!"),
+                                    content: Text("¡${pizza.name} agregada!"),
                                     duration: const Duration(seconds: 1),
-                                    backgroundColor: Colors.green,
+                                    backgroundColor: AppColors.success,
                                   ),
                                 );
                               },

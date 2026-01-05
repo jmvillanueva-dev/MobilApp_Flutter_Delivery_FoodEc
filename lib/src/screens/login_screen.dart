@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/constants/app_colors.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,7 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   final _nameCtrl = TextEditingController(); // Solo para registro
-  
+
   bool _isLogin = true; // Alternar entre Login y Registro
 
   @override
@@ -30,11 +32,12 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Logo o Icono
-              const Icon(Icons.local_pizza, size: 80, color: Color(0xFFD32F2F)),
+              const Icon(Icons.person, size: 80, color: AppColors.primary),
               const SizedBox(height: 20),
               Text(
                 _isLogin ? "¡Bienvenido de nuevo!" : "Únete al Club",
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 30),
 
@@ -44,7 +47,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: _nameCtrl,
                   decoration: InputDecoration(
                     labelText: "Nombre completo",
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                     prefixIcon: const Icon(Icons.person),
                   ),
                 ),
@@ -56,7 +60,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: "Email",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   prefixIcon: const Icon(Icons.email),
                 ),
               ),
@@ -68,17 +73,37 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: "Contraseña",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   prefixIcon: const Icon(Icons.lock),
                 ),
               ),
+
+              // Botón Olvidé Contraseña (Solo en Login)
+              if (_isLogin)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const ForgotPasswordScreen()),
+                      );
+                    },
+                    child: const Text("¿Olvidaste tu contraseña?",
+                        style: TextStyle(color: AppColors.primary)),
+                  ),
+                ),
+
               const SizedBox(height: 25),
 
               // Mensaje de Error
               if (authProvider.errorMessage != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: Text(authProvider.errorMessage!, style: const TextStyle(color: Colors.red)),
+                  child: Text(authProvider.errorMessage!,
+                      style: const TextStyle(color: Colors.red)),
                 ),
 
               // Botón Principal
@@ -87,32 +112,38 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD32F2F),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
-                  onPressed: authProvider.isLoading ? null : () async {
-                    bool success;
-                    if (_isLogin) {
-                      success = await authProvider.signIn(_emailCtrl.text, _passCtrl.text);
-                    } else {
-                      success = await authProvider.signUp(_emailCtrl.text, _passCtrl.text, _nameCtrl.text);
-                    }
-                    
-                    if (success && mounted) {
-                      // Si funcionó, cerramos la pantalla de Login para volver al Perfil
-                      // Ojo: En clean architecture puro usaríamos un router, 
-                      // pero por ahora esto funciona perfecto para cambiar de estado.
-                    }
-                  },
-                  child: authProvider.isLoading 
+                  onPressed: authProvider.isLoading
+                      ? null
+                      : () async {
+                          bool success;
+                          if (_isLogin) {
+                            success = await authProvider.signIn(
+                                _emailCtrl.text, _passCtrl.text);
+                          } else {
+                            success = await authProvider.signUp(_emailCtrl.text,
+                                _passCtrl.text, _nameCtrl.text);
+                          }
+
+                          if (success && mounted) {
+                            // Si funcionó, cerramos la pantalla de Login para volver al Perfil
+                            // Ojo: En clean architecture puro usaríamos un router,
+                            // pero por ahora esto funciona perfecto para cambiar de estado.
+                          }
+                        },
+                  child: authProvider.isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : Text(_isLogin ? "INICIAR SESIÓN" : "REGISTRARSE", style: const TextStyle(fontWeight: FontWeight.bold)),
+                      : Text(_isLogin ? "INICIAR SESIÓN" : "REGISTRARSE",
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
-              
+
               const SizedBox(height: 20),
-              
+
               // Switch Login/Registro
               TextButton(
                 onPressed: () {
@@ -122,8 +153,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   });
                 },
                 child: Text(
-                  _isLogin ? "¿No tienes cuenta? Regístrate" : "¿Ya tienes cuenta? Ingresa",
-                  style: const TextStyle(color: Color(0xFFD32F2F)),
+                  _isLogin
+                      ? "¿No tienes cuenta? Regístrate"
+                      : "¿Ya tienes cuenta? Ingresa",
+                  style: const TextStyle(color: AppColors.primary),
                 ),
               )
             ],
