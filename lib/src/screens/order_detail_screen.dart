@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import '../core/constants/app_colors.dart';
 import '../features/cart/data/models/order_model.dart';
 import '../features/cart/presentation/providers/order_provider.dart';
-
-const Color kPrimaryColor = Color(0xFFD32F2F);
-const Color kBackgroundColor = Color(0xFFF2F2F2);
 
 class OrderDetailScreen extends StatefulWidget {
   final OrderModel order; // Recibimos la cabecera del pedido
@@ -31,16 +29,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     switch (status.toLowerCase()) {
       case 'completado':
       case 'entregado':
-        return Colors.green;
+        return AppColors.success;
       case 'en proceso':
       case 'preparando':
-        return Colors.blue;
+        return AppColors.secondary;
       case 'pendiente':
-        return Colors.orange;
+        return AppColors.warning;
       case 'cancelado':
-        return Colors.red;
+        return AppColors.error;
       default:
-        return Colors.grey;
+        return AppColors.textSecondary;
     }
   }
 
@@ -76,19 +74,22 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final order = widget.order;
 
     return Scaffold(
-      backgroundColor: kBackgroundColor,
+      backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
-        title: Text(order.code, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-        backgroundColor: kPrimaryColor,
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(order.code,
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, color: AppColors.textLight)),
+        backgroundColor: AppColors.primary,
+        iconTheme: const IconThemeData(color: AppColors.textLight),
         centerTitle: true,
         elevation: 2,
       ),
       body: RefreshIndicator(
         onRefresh: _refreshDetails,
-        color: kPrimaryColor,
+        color: AppColors.primary,
         child: provider.isLoadingDetails
-            ? const Center(child: CircularProgressIndicator(color: kPrimaryColor))
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.primary))
             : provider.currentDetails.isEmpty
                 ? _buildEmptyState()
                 : SingleChildScrollView(
@@ -100,11 +101,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           margin: const EdgeInsets.all(16),
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
+                                color: AppColors.shadow.withOpacity(0.08),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               )
@@ -115,16 +116,19 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(Icons.receipt_long, color: kPrimaryColor, size: 24),
+                                  const Icon(Icons.receipt_long,
+                                      color: AppColors.primary, size: 24),
                                   const SizedBox(width: 8),
                                   const Text(
                                     "Resumen del Pedido",
-                                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              
+
                               // Fecha con icono
                               _InfoRowWithIcon(
                                 icon: Icons.calendar_today,
@@ -132,24 +136,32 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 value: _formatDate(order.date),
                               ),
                               const SizedBox(height: 12),
-                              
+
                               // Estado con chip colorido
                               Row(
                                 children: [
-                                  Icon(Icons.info_outline, color: Colors.grey[600], size: 20),
+                                  const Icon(Icons.info_outline,
+                                      color: AppColors.textSecondary, size: 20),
                                   const SizedBox(width: 12),
-                                  Text("Estado", style: TextStyle(color: Colors.grey[600], fontSize: 15)),
+                                  const Text("Estado",
+                                      style: TextStyle(
+                                          color: AppColors.textSecondary,
+                                          fontSize: 15)),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Align(
                                       alignment: Alignment.centerRight,
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 8),
                                         decoration: BoxDecoration(
-                                          color: _getStatusColor(order.status).withOpacity(0.15),
-                                          borderRadius: BorderRadius.circular(20),
+                                          color: _getStatusColor(order.status)
+                                              .withOpacity(0.15),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
                                           border: Border.all(
-                                            color: _getStatusColor(order.status).withOpacity(0.5),
+                                            color: _getStatusColor(order.status)
+                                                .withOpacity(0.5),
                                             width: 1.5,
                                           ),
                                         ),
@@ -158,14 +170,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                           children: [
                                             Icon(
                                               _getStatusIcon(order.status),
-                                              color: _getStatusColor(order.status),
+                                              color:
+                                                  _getStatusColor(order.status),
                                               size: 18,
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
                                               order.status.toUpperCase(),
                                               style: TextStyle(
-                                                color: _getStatusColor(order.status),
+                                                color: _getStatusColor(
+                                                    order.status),
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 13,
                                               ),
@@ -177,9 +191,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                 ],
                               ),
-                              
+
                               const Divider(height: 30, thickness: 1),
-                              
+
                               // Desglose detallado
                               _buildPriceBreakdown(order),
                             ],
@@ -188,14 +202,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
                         // 2. TÍTULO PRODUCTOS
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 8),
                           child: Row(
                             children: [
-                              const Icon(Icons.shopping_bag_outlined, color: kPrimaryColor),
+                              const Icon(Icons.shopping_bag_outlined,
+                                  color: AppColors.primary),
                               const SizedBox(width: 8),
                               Text(
                                 "Productos (${provider.currentDetails.length})",
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -213,11 +230,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               margin: const EdgeInsets.only(bottom: 12),
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(16),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.06),
+                                    color: AppColors.shadow.withOpacity(0.06),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   )
@@ -233,20 +250,26 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       width: 70,
                                       height: 70,
                                       fit: BoxFit.cover,
-                                      loadingBuilder: (context, child, loadingProgress) {
-                                        if (loadingProgress == null) return child;
+                                      loadingBuilder:
+                                          (context, child, loadingProgress) {
+                                        if (loadingProgress == null)
+                                          return child;
                                         return Container(
                                           width: 70,
                                           height: 70,
-                                          color: Colors.grey[200],
+                                          color: AppColors.backgroundLight,
                                           child: Center(
                                             child: CircularProgressIndicator(
-                                              value: loadingProgress.expectedTotalBytes != null
-                                                  ? loadingProgress.cumulativeBytesLoaded /
-                                                      loadingProgress.expectedTotalBytes!
+                                              value: loadingProgress
+                                                          .expectedTotalBytes !=
+                                                      null
+                                                  ? loadingProgress
+                                                          .cumulativeBytesLoaded /
+                                                      loadingProgress
+                                                          .expectedTotalBytes!
                                                   : null,
                                               strokeWidth: 2,
-                                              color: kPrimaryColor,
+                                              color: AppColors.primary,
                                             ),
                                           ),
                                         );
@@ -255,10 +278,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         width: 70,
                                         height: 70,
                                         decoration: BoxDecoration(
-                                          color: Colors.grey[200],
-                                          borderRadius: BorderRadius.circular(12),
+                                          color: AppColors.backgroundLight,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
-                                        child: Icon(Icons.fastfood, color: Colors.grey[400], size: 30),
+                                        child: const Icon(Icons.fastfood,
+                                            color: AppColors.textMuted,
+                                            size: 30),
                                       ),
                                     ),
                                   ),
@@ -266,7 +292,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   // Datos
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           item.productName,
@@ -281,15 +308,20 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         Row(
                                           children: [
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4),
                                               decoration: BoxDecoration(
-                                                color: kPrimaryColor.withOpacity(0.1),
-                                                borderRadius: BorderRadius.circular(8),
+                                                color: AppColors.primary
+                                                    .withOpacity(0.1),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
                                               ),
                                               child: Text(
                                                 "x${item.quantity}",
                                                 style: const TextStyle(
-                                                  color: kPrimaryColor,
+                                                  color: AppColors.primary,
                                                   fontWeight: FontWeight.bold,
                                                   fontSize: 13,
                                                 ),
@@ -298,8 +330,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                             const SizedBox(width: 8),
                                             Text(
                                               "\$${item.unitPrice.toStringAsFixed(2)} c/u",
-                                              style: TextStyle(
-                                                color: Colors.grey[600],
+                                              style: const TextStyle(
+                                                color: AppColors.textSecondary,
                                                 fontSize: 13,
                                               ),
                                             ),
@@ -318,7 +350,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 17,
-                                          color: kPrimaryColor,
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                     ],
@@ -340,21 +372,28 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   width: double.infinity,
                                   child: ElevatedButton.icon(
                                     onPressed: () {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
                                         const SnackBar(
-                                          content: Text('Función de seguimiento en desarrollo'),
-                                          backgroundColor: kPrimaryColor,
+                                          content: Text(
+                                              'Función de seguimiento en desarrollo'),
+                                          backgroundColor: AppColors.primary,
                                         ),
                                       );
                                     },
-                                    icon: const Icon(Icons.location_on, color: Colors.white),
+                                    icon: const Icon(Icons.location_on,
+                                        color: AppColors.textLight),
                                     label: const Text(
                                       'Seguir pedido',
-                                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textLight),
                                     ),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: kPrimaryColor,
-                                      padding: const EdgeInsets.symmetric(vertical: 16),
+                                      backgroundColor: AppColors.primary,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 16),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
                                       ),
@@ -367,18 +406,25 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   Expanded(
                                     child: OutlinedButton.icon(
                                       onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Función en desarrollo')),
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                              content: Text(
+                                                  'Función en desarrollo')),
                                         );
                                       },
-                                      icon: const Icon(Icons.support_agent, size: 20),
+                                      icon: const Icon(Icons.support_agent,
+                                          size: 20),
                                       label: const Text('Soporte'),
                                       style: OutlinedButton.styleFrom(
-                                        foregroundColor: kPrimaryColor,
-                                        side: const BorderSide(color: kPrimaryColor),
-                                        padding: const EdgeInsets.symmetric(vertical: 14),
+                                        foregroundColor: AppColors.primary,
+                                        side: const BorderSide(
+                                            color: AppColors.primary),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 14),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                       ),
                                     ),
@@ -387,18 +433,24 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   Expanded(
                                     child: OutlinedButton.icon(
                                       onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Función en desarrollo')),
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                              content: Text(
+                                                  'Función en desarrollo')),
                                         );
                                       },
                                       icon: const Icon(Icons.refresh, size: 20),
                                       label: const Text('Reordenar'),
                                       style: OutlinedButton.styleFrom(
-                                        foregroundColor: kPrimaryColor,
-                                        side: const BorderSide(color: kPrimaryColor),
-                                        padding: const EdgeInsets.symmetric(vertical: 14),
+                                        foregroundColor: AppColors.primary,
+                                        side: const BorderSide(
+                                            color: AppColors.primary),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 14),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                       ),
                                     ),
@@ -432,7 +484,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           children: [
             const Row(
               children: [
-                Icon(Icons.payments, color: kPrimaryColor, size: 22),
+                Icon(Icons.payments, color: AppColors.primary, size: 22),
                 SizedBox(width: 8),
                 Text(
                   "Total Pagado",
@@ -445,7 +497,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 24,
-                color: kPrimaryColor,
+                color: AppColors.primary,
               ),
             ),
           ],
@@ -455,26 +507,27 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Center(
+    return const Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.inventory_2_outlined, size: 80, color: Colors.grey[400]),
-            const SizedBox(height: 16),
+            Icon(Icons.inventory_2_outlined,
+                size: 80, color: AppColors.textMuted),
+            SizedBox(height: 16),
             Text(
               'No hay detalles disponibles',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.grey[700],
+                color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               'Desliza hacia abajo para actualizar',
-              style: TextStyle(color: Colors.grey[600]),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -487,15 +540,18 @@ class _InfoRowWithIcon extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  const _InfoRowWithIcon({required this.icon, required this.label, required this.value});
+  const _InfoRowWithIcon(
+      {required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: Colors.grey[600], size: 20),
+        Icon(icon, color: AppColors.textSecondary, size: 20),
         const SizedBox(width: 12),
-        Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 15)),
+        Text(label,
+            style:
+                const TextStyle(color: AppColors.textSecondary, fontSize: 15)),
         const Spacer(),
         Text(
           value,
@@ -516,7 +572,9 @@ class _PriceRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(color: Colors.grey[700], fontSize: 15)),
+        Text(label,
+            style:
+                const TextStyle(color: AppColors.textSecondary, fontSize: 15)),
         Text(
           "\$${value.toStringAsFixed(2)}",
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
