@@ -58,11 +58,11 @@ class MyApp extends StatelessWidget {
             seedColor: AppColors.primary,
             primary: AppColors.primary,
             secondary: AppColors.secondary,
-            background: AppColors.background,
+            surfaceContainer: AppColors.background,
             surface: AppColors.surface,
             onPrimary: AppColors.textLight,
             onSecondary: AppColors.textLight,
-            onBackground: AppColors.textPrimary,
+            onSurfaceVariant: AppColors.textPrimary,
             onSurface: AppColors.textPrimary,
           ),
           appBarTheme: const AppBarTheme(
