@@ -6,8 +6,9 @@ abstract class AuthRemoteDataSource {
   Future<User> signIn(String email, String password);
   Future<User> signUp(String email, String password, String name);
   Future<void> signOut();
+  Future<void> resetPassword(String email);
   User? getCurrentSupabaseUser();
-  
+
   // Este método extrae los datos de TU tabla personalizada (puntos, nivel)
   Future<Map<String, dynamic>> getUserProfile(String userId);
 }
@@ -40,6 +41,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
+  Future<void> resetPassword(String email) async {
+    await SupabaseConfig.client.auth.resetPasswordForEmail(email);
+  }
+
+  @override
   User? getCurrentSupabaseUser() {
     return SupabaseConfig.client.auth.currentUser;
   }
@@ -57,7 +63,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     } catch (e) {
       logger.e('Error leyendo perfil de usuario', error: e);
       // Si falla (ej: el trigger falló), devolvemos datos básicos
-      return {'puntos': 0, 'nombre_nivel': 'Novato'}; 
+      return {'puntos': 0, 'nombre_nivel': 'Novato'};
     }
   }
 }

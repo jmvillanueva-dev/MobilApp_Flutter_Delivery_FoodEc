@@ -11,7 +11,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserEntity> _buildUserEntity(String userId, String email) async {
     // 1. Buscamos los datos extra (puntos, nivel) en la DB
     final profileData = await remoteDataSource.getUserProfile(userId);
-    
+
     return UserEntity(
       id: userId,
       email: email,
@@ -38,6 +38,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signOut() async {
     await remoteDataSource.signOut();
+  }
+
+  @override
+  Future<void> resetPassword(String email) async {
+    await remoteDataSource.resetPassword(email);
   }
 
   @override

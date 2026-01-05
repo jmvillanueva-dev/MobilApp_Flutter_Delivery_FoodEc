@@ -21,7 +21,8 @@ class AuthProvider extends ChangeNotifier {
     try {
       _currentUser = await _repository.getCurrentUser();
       if (_currentUser != null) {
-        logger.i('Sesión recuperada: ${_currentUser!.name} (${_currentUser!.levelName})');
+        logger.i(
+            'Sesión recuperada: ${_currentUser!.name} (${_currentUser!.levelName})');
       }
     } catch (e) {
       _currentUser = null;
@@ -71,5 +72,25 @@ class AuthProvider extends ChangeNotifier {
     await _repository.signOut();
     _currentUser = null;
     notifyListeners();
+  }
+
+  Future<bool> resetPassword(String email) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.resetPassword(email);
+      logger.i('Correo de recuperación enviado a: $email');
+      return true;
+    } catch (e) {
+      logger.e('Error al enviar correo de recuperación', error: e);
+      _errorMessage =
+          'No se pudo enviar el correo. Verifica que el email sea correcto.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }
